@@ -524,7 +524,7 @@ $('regf').addEventListener('submit',e=>{
       const srv=r&&(r.ok||r.locked);
       if(srv&&n!=='T'){try{['pass','block'].forEach(x=>localStorage.removeItem('hw-off-'+x+'-'+n))}catch(e){};lsS('hw-off-att-'+n,String(r.attempts||0));if(r.passed)lsS('hw-off-pass-'+n,'1');if(r.blocked)lsS('hw-off-block-'+n,r.blocked)}
       const locked=n!=='T'&&(srv?r.locked:offLocked(n));
-      $('rerr').textContent='';S={stage:(viaPhone||locked||offWant==='res')?'res':'conf',user:{seat:n,...u,k:v,via:viaPhone?'phone':'code'},srv:r&&r.ok?r:null};save();draw();});
+      $('rerr').textContent='';S={stage:(viaPhone||locked||offWant==='res'||(r&&r.offline&&n!=='T'))?'res':'conf',user:{seat:n,...u,k:v,via:viaPhone?'phone':'code'},srv:r&&r.ok?r:null};save();draw();});
   }).catch(()=>{$('rerr').textContent=t('offNotReg')});
 });
 $('yes').addEventListener('click',()=>{const d=selD(),g=selG();if(!d.length||!g.length)return;
@@ -797,7 +797,7 @@ function ccCert(lg,name,no,date){const ar=lg==='ar',arName=/[\u0600-\u06FF]/.tes
 (function(){const st=document.createElement('style');st.textContent=CC_CSS;document.head.appendChild(st)})();
 
 /* ===== OFFICIAL EXAM MODE ===== */
-const OFF={n:20,g:3,mins:30,tries:3,pass:75,form:'official-exam',ver:'Official v8'};
+const OFF={n:20,g:3,mins:30,tries:3,pass:75,form:'official-exam',ver:'Official v9'};
 const KS='hw-off-k26:',h16=x=>sha256js(KS+x).slice(0,16);
 right=function(q,a){if(a==null)return 0;const k=q.k||[],i=q.id;
   if(q.t==='Y')return h16(i+':Y:'+a)===k[0]?1:0;
@@ -808,14 +808,14 @@ ansText=function(){return{y:'',c:''}};
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const offAtt=n=>parseInt(lsG('hw-off-att-'+n)||'0',10), offPassed=n=>lsG('hw-off-pass-'+n)==='1', offBlocked=n=>lsG('hw-off-block-'+n), offLocked=n=>offPassed(n)||!!offBlocked(n)||offAtt(n)>=OFF.tries;
 Object.assign(T.en,{offUsedN:(u,m,l)=>`Attempts used: ${u} of ${m} · Left: ${l}`,offLeftN:l=>`Left: ${l}`,offTrUnl:'Trainer: unlimited attempts',offAdmT:'Trainer tools — attempts on the server',offAdmPin:'Admin PIN',offAdmShow:'Show attempts',offAdmReset:'Reset',offAdmErr:'Wrong PIN or server not reachable.',offAdmNone:'No attempts yet.',offAdmDone:'Reset done.',offSrvOff:'Server not reachable — attempts are counted on this device only.',phLead:'Enter your secret 3-digit code to start the official exam. Your trainer sent you this code.',phLabel:'Secret code (3 digits)',
- offNotReg:'This code is not correct. Please check the code your trainer sent you.',offNoMore:'You have used all 3 attempts. Please contact your trainer.',offPassedMsg:'You have already passed the official exam.',
+ offNotReg:'This code is not correct. Please check the code your trainer sent you.',offNoMore:'You have used all 3 attempts. Please contact your trainer.',offClosed:'The official exam is closed for now. Please contact your trainer.',offPassedMsg:'You have already passed the official exam.',
  offRules:'Official exam rules:\n• 20 questions in 30 minutes.\n• 60% of the questions (12) come from the domains you choose.\n• 40% (8) come from the other domains, with at least 3 on Networking & Huawei (mandatory).\n• Question types are mixed by the exam.\n• Pass mark: 75 / 100.\n• Up to 3 attempts. Every attempt has new questions.\n• Leaving the exam page 3 times, or taking a screenshot, ends the exam and blocks you.\n• Failing 3 times also blocks you.',
  offStep:'Choose your domains',offPick:'Choose your domains (one or more). They will be 60% of your exam:',offG:'Networking & Huawei — always included (at least 3 questions)',offNeed2:'Please choose at least one domain.',offStart:'Start the official exam',
  offLeft:n=>`Time left: ${n}`,offAway:n=>`Warning ${n} of 3: you left the exam page. At 3 times the exam ends and you are blocked.`,offTime:'Time is up. Your answers are being submitted.',offShot:'Screenshot detected. The exam has ended.',offTermAway:'The exam ended because you left the exam page 3 times. You are blocked from the official exam.',offTermShot:'The exam ended because a screenshot was detected. You are blocked from the official exam.',offBlkAway:'You are blocked: you left the exam page 3 times. Please contact your trainer.',offBlkShot:'You are blocked: a screenshot was taken during the exam. Please contact your trainer.',offTermT:'Exam ended — not accepted',
  offAttN:(a,m)=>`Attempt ${a} of ${m}`,offRetry:(a,m)=>`Try again (attempt ${a} of ${m})`,offLast:'You have used all 3 attempts. Your trainer has your results.',offPassT:'Congratulations! You passed the official exam.',
  offSent:'Your result was sent to the trainer automatically.',offSentNo:'Please also send your result on WhatsApp (button below).',offAttL:'Attempt:'});
 Object.assign(T.ar,{offUsedN:(u,m,l)=>`المحاولات المستخدمة: ${u} من ${m} · المتبقي: ${l}`,offLeftN:l=>`المتبقي: ${l}`,offTrUnl:'المدرب: محاولات غير محدودة',offAdmT:'أدوات المدرب — المحاولات على الخادم',offAdmPin:'رمز المدير',offAdmShow:'عرض المحاولات',offAdmReset:'إعادة تعيين',offAdmErr:'رمز خاطئ أو الخادم غير متاح.',offAdmNone:'لا توجد محاولات بعد.',offAdmDone:'تمت إعادة التعيين.',offSrvOff:'الخادم غير متاح — تُحسب المحاولات على هذا الجهاز فقط.',phLead:'أدخل رمزك السري المكون من 3 أرقام لبدء الاختبار الرسمي. أرسل لك المدرب هذا الرمز.',phLabel:'الرمز السري (3 أرقام)',
- offNotReg:'الرمز غير صحيح. تأكد من الرمز الذي أرسله لك المدرب.',offNoMore:'لقد استخدمت المحاولات الثلاث. تواصل مع المدرب.',offPassedMsg:'لقد نجحت في الاختبار الرسمي مسبقًا.',
+ offNotReg:'الرمز غير صحيح. تأكد من الرمز الذي أرسله لك المدرب.',offNoMore:'لقد استخدمت المحاولات الثلاث. تواصل مع المدرب.',offClosed:'الاختبار الرسمي مغلق حاليًا. تواصل مع المدرب.',offPassedMsg:'لقد نجحت في الاختبار الرسمي مسبقًا.',
  offRules:'قواعد الاختبار الرسمي:\n• 20 سؤالًا خلال 30 دقيقة.\n• 60% من الأسئلة (12 سؤالًا) من المجالات التي تختارها.\n• 40% (8 أسئلة) من باقي المجالات، منها 3 أسئلة على الأقل في الشبكات وهواوي (إلزامي).\n• أنواع الأسئلة مختلطة ويحددها الاختبار.\n• درجة النجاح: 75 / 100.\n• حتى 3 محاولات، وكل محاولة بأسئلة جديدة.\n• الخروج من صفحة الاختبار 3 مرات أو تصوير الشاشة ينهي الاختبار ويحظرك.\n• الرسوب 3 مرات يحظرك أيضًا.',
  offStep:'اختر مجالاتك',offPick:'اختر مجالاتك (مجال أو أكثر). ستكون 60% من اختبارك:',offG:'الشبكات وهواوي — موجود دائمًا (3 أسئلة على الأقل)',offNeed2:'اختر مجالًا واحدًا على الأقل.',offStart:'ابدأ الاختبار الرسمي',
  offLeft:n=>`الوقت المتبقي: ${n}`,offAway:n=>`تنبيه ${n} من 3: خرجت من صفحة الاختبار. عند 3 مرات ينتهي الاختبار ويتم حظرك.`,offTime:'انتهى الوقت. يتم الآن إرسال إجاباتك.',offShot:'تم رصد تصوير الشاشة. انتهى الاختبار.',offTermAway:'انتهى الاختبار لأنك خرجت من صفحة الاختبار 3 مرات. تم حظرك من الاختبار الرسمي.',offTermShot:'انتهى الاختبار بسبب تصوير الشاشة. تم حظرك من الاختبار الرسمي.',offBlkAway:'تم حظرك: خرجت من صفحة الاختبار 3 مرات. تواصل مع المدرب.',offBlkShot:'تم حظرك: تم تصوير الشاشة أثناء الاختبار. تواصل مع المدرب.',offTermT:'انتهى الاختبار — غير مقبول',
@@ -845,7 +845,7 @@ async function hwLocal(o){try{const v=String(o.op==='admin'?o.pin:(o.v||o.code||
  const [a,b]=p.split('.'),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const k=await crypto.subtle.importKey('raw',await d(S+'s:'+v),'AES-GCM',false,['decrypt']);
  const j=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(a)},k,u(b))));
  if(o.op==='whoami')return{...j.who,offline:true};if(o.op==='mine'||o.op==='status')return{...j.mine,offline:true};if(o.op==='admin'&&o.action==='list'&&j.adm)return j.adm;if(o.op==='lookup')return{ok:true,registered:true,seat:j.who.seat,group:j.who.group};return null}catch(e){return null}}
-async function hwFetch(o,ms){if(HW_API){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||7000);const r=await fetch(HW_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),signal:c.signal});clearTimeout(t);return await r.json()}catch(e){}}return hwLocal(o)}
+async function hwFetch(o,ms){if(HW_API){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||7000);const r=await fetch(HW_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),signal:c.signal});clearTimeout(t);const j=await r.json();if(j&&j.local){const L=await hwLocal(o);if(j.add&&L&&Array.isArray(L.list))L.list=L.list.filter(x=>String(x.seat)!==String(j.add.seat)).concat([j.add]);return L}return j}catch(e){}}return hwLocal(o)}
 
 async function offApi(op,x){return hwFetch({op,...x})}
 const offWhy=r=>r.passed?'offPassedMsg':r.blocked==='away'?'offBlkAway':r.blocked==='shot'?'offBlkShot':'offNoMore';
@@ -890,7 +890,8 @@ dn.addEventListener('click',async()=>{if(offSel.length<1){$('derr').textContent=
  dn.disabled=true;const r=await offApi('start',{code:S.user.k});dn.disabled=false;
  if(r&&r.ok===false&&r.locked&&seat!=='T'){$('derr').textContent=t(offWhy(r));return}
  if(!(r&&r.ok)&&seat!=='T'&&offLocked(seat)){$('derr').textContent=t(offPassed(seat)?'offPassedMsg':offBlocked(seat)==='away'?'offBlkAway':offBlocked(seat)==='shot'?'offBlkShot':'offNoMore');return}
- if(r&&r.ok)S.srv=r;
+ if(!(r&&r.ok)&&seat!=='T'){$('derr').textContent=t('offClosed');return}
+  if(r&&r.ok)S.srv=r;
  if(seat!=='T')lsS('hw-off-att-'+seat,String(r&&r.ok?r.attempts:offAtt(seat)+1));
  S.att=seat==='T'?((r&&r.attempts)||1):offAtt(seat);
  const nC=Math.round(OFF.n*0.6),nO=OFF.n-nC,oth=['SW','W','SD','SEC'].filter(d=>!offSel.includes(d));
@@ -923,12 +924,11 @@ window.addEventListener('beforeprint',()=>{if(inExam())shot()});
 // finish: grade, count attempt, send
 const _fin=finish;
 finish=function(){if(!S||S.stage==='done'||!S.set)return;const seat=S.user.seat;
- _fin();const p=pts().f;S.passed=p>=OFF.pass&&!S.endReason;if(S.passed&&seat!=='T')lsS('hw-off-pass-'+seat,'1');save();draw();offSend(p);offSaveLocal(p);offApi('finish',{code:S.user.k,chosen:offSel,result:S.endReason||(S.passed?'pass':'fail'),score:p,minutes:((Date.now()-(S.startTs||Date.now()))/60000).toFixed(1),away:S.away||0,shots:S.shots||0,qs:S.set.map((v,n)=>({i:v.i,a:S.ans[n],r:Math.round((S.res[n]||0)*100)/100})),spec:offSpec(),doms:domScores().map(x=>x.d+':'+x.p+'%').join(' '),lang:S.lang||LG})};
+ _fin();const p=pts().f;S.passed=p>=OFF.pass&&!S.endReason;if(S.passed&&seat!=='T')lsS('hw-off-pass-'+seat,'1');save();draw();offSend(p);offSaveLocal(p);offApi('finish',{code:S.user.k,chosen:offSel,result:S.endReason||(S.passed?'pass':'fail'),score:p,minutes:((Date.now()-(S.startTs||Date.now()))/60000).toFixed(1),away:S.away||0,shots:S.shots||0,qs:S.set.map((v,n)=>({i:v.i,a:S.ans[n],r:Math.round((S.res[n]||0)*100)/100})),spec:offSpec(),doms:domScores().map(x=>x.d+':'+x.p+'%').join(' '),lang:S.lang||LG}).then(r=>{if(!S||S.stage!=='done')return;S.sent=!!(r&&r.ok);save();offAfter()})};
 async function offSend(p){const ds=domScores();const body=new URLSearchParams({'form-name':OFF.form,seat:S.user.seat,name:S.user.name,nameEn:S.user.en||'',attempt:S.att+' of '+OFF.tries,score:p+'/100',result:S.endReason?('BLOCKED: '+(S.endReason==='away'?'left page 3 times':'screenshot')):S.passed?'PASSED':(S.att>=OFF.tries?'NOT PASSED (3rd fail, blocked)':'NOT PASSED'),
   domains:ds.map(x=>x.d+':'+x.p+'%').join(' '),lang:S.lang||LG,start:S.start,end:S.end||'',minutes:((Date.now()-(S.startTs||Date.now()))/60000).toFixed(1),answered:nAns()+'/'+N,away:S.away||0,shots:S.shots||0,auto:S._auto?1:0,version:OFF.ver,
   answers:S.set.map((v,n)=>`Q${v.i+1}=${S.ans[n]==null?'-':Array.isArray(S.ans[n])?S.ans[n].join('.'):S.ans[n]}(${Math.round((S.res[n]||0)*100)}%)`).join(' ')}).toString();
- let ok=false;try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});ok=r.ok}catch(e){}
- S.sent=ok;save();offAfter()}
+ }
 function offAfter(){if(!S||S.stage!=='done')return;let b=$('offBox');if(!b){b=document.createElement('div');b.id='offBox';$('cert').parentNode.insertBefore(b,$('cert'))}
  const seat=S.user.seat,used=seat==='T'?0:Math.max(offAtt(seat),S.att||0),left=!S.endReason&&(seat==='T'||(!S.passed&&used<OFF.tries));
  if(S.endReason){$('rbadge').textContent=t('offTermT');$('rbadge').className='badge fail';$('cert').innerHTML=`<p style="margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fff5f5;border:2px solid #c7000b;color:#c7000b;font-weight:700">${esc(t(S.endReason==='away'?'offTermAway':'offTermShot'))}</p>`}
@@ -976,7 +976,7 @@ function offResDraw(off){const {log,info}=offResData,u=S.user,tries=log.map((l,k
  else if(info.blocked)ban=`<div class="rsban bad">${esc(t('rsBlocked'))}</div>`;
  else if(u.seat!=='T'&&info.attempts>=OFF.tries)ban=`<div class="rsban bad">${esc(t('rsFailed'))}</div>`;
  else ban=`<div class="rsban info">${esc(tries.length?t('rsLeft')(Math.max(0,OFF.tries-(info.attempts||0))):t('rsNone'))}</div>`;
- const canTake=!info.passed&&!info.blocked&&(u.seat==='T'||(info.attempts||0)<OFF.tries);
+ const canTake=!info.offline&&!info.passed&&!info.blocked&&(u.seat==='T'||(info.attempts||0)<OFF.tries);
  let h=(off?`<p style="color:#888;font-size:13px">${esc(t('rsOffline'))}</p>`:'')+ban;
  const F=offFinal;if(F){const pc=v=>v==null?'—':(Math.round(v*10)/10)+'%';
   h=`<div class="rsban ${F.pending?'info':F.pass?'ok':'bad'}" style="font-weight:400"><div style="font-weight:800;font-size:18px;margin-bottom:8px">${esc(t('fcT'))}</div>

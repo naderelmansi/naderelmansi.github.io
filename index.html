@@ -54,7 +54,7 @@ footer{text-align:center;color:#888;font-size:12px;margin:16px 0}
  <button class="go ghost" type="button" id="out" data-t="logout"></button>
 </section>
 </main>
-<footer>Huawei MOE Exams · v10 · 21-12-2026</footer>
+<footer>Huawei MOE Exams · v11 · 21-12-2026</footer>
 <script>
 const SALT='hw-moe-2026:',G1PH=["da0be0fcde8768bd86ff897226765207e0065ed2f6a7712c6a37d590be7d3368", "13dca491ee9c5c18c0a11be8614cdb410bb10f06867065293a848549d3b68611", "dae6db9e67f3aa96b21124fd5451a358db9b04b9d99ec5fc0775f0a827d00ce2", "14661d9b92390b559b07250ebe04b46dd384bf9efee8062aaa78003b73c54a41", "18f4cffed105f237176556a7ac357af21bf2ff01ec3d9d2259541c2d42f3f58b", "731c3b3e29075236ec3c6e99dd331cf0c5687457476cf8034035549cf4dca127", "aecafb8ed012d159cdc6ccc9c7ed13e9675046320e209a72e2c0603bb735c92b", "4d3176411e7b741b876160baaef1021b94cd27f58858aeebf634034b76b0d4e3", "c2fbcdd2a5940d4790eeabbae7c8f5f73e5fdd89c8c700ecde02c9db0addf90b", "2b6ebcbbd01141cedbf4cb7f666790c9c85d509832f652557a3d07dd726ee729", "7fd0df23a90240f4c61ed7ab45acbabf4fae45a1a4d915bf6ee94e2e34b00bfa", "f8ca526c3205e2442f99bb130f513d1f62bcb0e73f3b49ab156daf0aaa842e38", "859f37fa51f14dc9e22c8c85ed07333c4e6282dfe4026d9080c5bfbc83134da8", "0b3c833f61eb2b0f4fed1d3e0d38a5135da65b3f3292dd24a4b5835b84c1ddf1", "8ddfbc226e0da0dae08ba3042706789b0ccaa1e16f1e1672f854d9f0c9591f6c", "7c9ef6510b836b74f16440ac69fd5724db7b7a92d8b4a5da977d8301c1235408", "434081aaad4420e0e54ac886297ea05775b4e1619f24ab39ff3e2ef169439792", "a3473188f8c5da317776b67aca24c0dd329fdbcf86d4c046317a37f5d30d6b52", "706b85b4371e3675103a2b28c499f0d41456f4365d9cb8f5be8a5c976eb3f079", "007cfecf71f4ae0ea7708442340222b0c23a70ea876ca658038e75db7260fb79"];
 const T={en:{title:'Huawei Datacom Training for MOE',h1:'Welcome',lead:'Enter your mobile number or your secret code.',lbl:'Mobile number (8 digits) or secret code (3 digits)',next:'Next',
@@ -95,7 +95,7 @@ async function hwLocal(o){try{const v=String(o.op==='admin'?o.pin:(o.v||o.code||
  const [a,b]=p.split('.'),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const k=await crypto.subtle.importKey('raw',await d(S+'s:'+v),'AES-GCM',false,['decrypt']);
  const j=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(a)},k,u(b))));
  if(o.op==='whoami')return{...j.who,offline:true};if(o.op==='mine'||o.op==='status')return{...j.mine,offline:true};if(o.op==='admin'&&o.action==='list'&&j.adm)return j.adm;if(o.op==='lookup')return{ok:true,registered:true,seat:j.who.seat,group:j.who.group};return null}catch(e){return null}}
-async function hwFetch(o,ms){if(HW_API){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||7000);const r=await fetch(HW_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),signal:c.signal});clearTimeout(t);return await r.json()}catch(e){}}return hwLocal(o)}
+async function hwFetch(o,ms){if(HW_API){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||7000);const r=await fetch(HW_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),signal:c.signal});clearTimeout(t);const j=await r.json();if(j&&j.local){const L=await hwLocal(o);if(j.add&&L&&Array.isArray(L.list))L.list=L.list.filter(x=>String(x.seat)!==String(j.add.seat)).concat([j.add]);return L}return j}catch(e){}}return hwLocal(o)}
 
 async function api(o){return hwFetch(o)}
 function hand(o,page){try{sessionStorage.setItem('hw-handoff',JSON.stringify(o))}catch(e){}location.href=page}
@@ -117,7 +117,7 @@ function menu(r,fresh){ME=r;const u=r.user||{};
  if(!r.approved)item('★','#9a9a9a',t('mOffNo'),t('mOffNoD'),null,true);
  else if(r.passed&&!T_)item('✓','#1fa855',t('mOffDone'),'',null,true);
  else if(r.locked&&!T_)item('✕','#9a9a9a',t('mOffBlk'),'',null,true);
- else if(r.offline&&!T_)item('★','#9a9a9a',LG==='ar'?'الاختبار الرسمي مغلق حاليًا':'Official exam: closed for now',LG==='ar'?'النتائج والشهادات متاحة':'Results and certificates are available',null,true);
+ else if(r.offline&&!T_)item('★','#9a9a9a',LG==='ar'?'الاختبار الرسمي مغلق حاليًا':'Official exam: closed for now',(r.final&&!r.final.pending)?(LG==='ar'?'النتائج والشهادات متاحة':'Results and certificates are available'):(LG==='ar'?'ستظهر نتائجك بعد أدائك الاختبار الرسمي':'Your results will appear after your official exam'),null,true);
  else item('★','#c7000b',t('mOff'),t('mOffD'),()=>{if(r.via==='code')hand({type:'code',v:LASTV,to:'exam'},'/official.html');else{$('fc').classList.remove('hide');$('cv').focus()}});
  if((r.tries||0)>0||r.passed||T_||r.final)item('📄','#e0a100',T_?(LG==='ar'?'نتائج وشهادات المجموعة':'Group results and certificates'):t('mRes'),T_?(LG==='ar'?'جميع المتدربين، التقارير وملفات PDF المجمعة':'All trainees, reports and combined PDFs'):t('mResD'),()=>hand({type:r.via,v:LASTV,to:'res'},'/official.html'));
  $('callBox').classList.toggle('hide',!!r.approved);$('fc').classList.add('hide');show('s4')}
